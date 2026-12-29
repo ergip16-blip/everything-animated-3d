@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Everything Animated 3d — How things really work, in under a minute. 3D animated cutaways, everyday engineering, and hidden mechanics." />
+  <meta name="theme-color" content="#06060A" />
+  <title>Everything Animated 3d — How things really work, in under a minute.</title>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#06060A',
+            slatecard: '#11111A',
+            slateelevated: '#161624',
+            purplecore: '#9D1DF2',
+            purpleglow: '#B537F2',
+            purpledeep: '#5B1091',
+            textprimary: '#FFFFFF',
+            textmuted: '#9CA3AF',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base deep obsidian styling */
+    html, body {
+      background-color: #06060A;
+      color: #FFFFFF;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    /* Subtle architectural purple grid background */
+    .bg-studio-grid {
+      background-image:
+        linear-gradient(to right, rgba(157, 29, 242, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(157, 29, 242, 0.055) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Ambient slow pulse glow */
+    @keyframes ambientPulse {
+      0%, 100% { opacity: 0.65; transform: translate(-50%, 0) scale(1); }
+      50% { opacity: 0.95; transform: translate(-50%, 10px) scale(1.04); }
+    }
+    .ambient-glow-top {
+      animation: ambientPulse 9s ease-in-out infinite;
+    }
+
+    /* Smooth SPA view fade-in */
+    .page-view {
+      display: none;
+    }
+    .page-view.active {
+      display: block;
+      animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Electric purple glow tokens */
+    .glow-purple {
+      box-shadow: 0 0 38px -8px rgba(157, 29, 242, 0.55);
+    }
+    .glow-purple-soft {
+      box-shadow: 0 0 26px -10px rgba(181, 55, 242, 0.4);
+    }
+
+    /* Active nav indicator */
+    .nav-btn.active {
+      color: #FFFFFF;
+      background-color: rgba(157, 29, 242, 0.16);
+      border-color: rgba(181, 55, 242, 0.55);
+    }
+
+    /* Filter pill active state */
+    .filter-pill.active {
+      background-color: #9D1DF2;
+      color: #FFFFFF;
+      border-color: #B537F2;
+      box-shadow: 0 0 18px -4px rgba(157, 29, 242, 0.65);
+    }
+
+    /* Skeleton shimmer loader */
+    .skeleton {
+      background: linear-gradient(90deg, #11111A 25%, #1D152E 50%, #11111A 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Social row hover polish */
+    .social-row {
+      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .social-row:hover {
+      transform: translateY(-3px);
+    }
+    .social-row:hover .social-arrow {
+      transform: translateX(5px);
+    }
+    .social-arrow {
+      transition: transform 0.25s ease;
+    }
+
+    /* Strictly hidden FAQ accordion when closed */
+    .faq-panel {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      padding: 0;
+      margin: 0;
+      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .faq-item[data-open="true"] .faq-panel {
+      max-height: 500px;
+      opacity: 1;
+    }
+    .faq-chevron {
+      transition: transform 0.25s ease;
+    }
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #06060A; }
+    ::-webkit-scrollbar-thumb { background: #2A1D3D; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9D1DF2; }
+
+    /* Keyboard focus visibility */
+    :focus-visible {
+      outline: 2px solid #B537F2;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-studio-grid min-h-screen flex flex-col selection:bg-purplecore/40 selection:text-white">
+
+  <!-- Ambient Purple Glows -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+    <div class="ambient-glow-top absolute -top-44 left-1/2 w-[46rem] h-[28rem] rounded-full bg-purplecore/16 blur-[140px]"></div>
+    <div class="absolute bottom-0 right-1/4 w-[24rem] h-[24rem] rounded-full bg-purpleglow/10 blur-[130px]"></div>
+  </div>
+
+  <!-- =========================================================
+       STICKY RESPONSIVE NAVBAR
+       (Logo + "Everything Animated 3d" ONLY — NO @handle below)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/85 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo Link -->
+      <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-3 group text-left focus:outline-none">
+        <!-- Circular Glowing Purple Play-Button Swoosh Logo -->
+        <svg class="w-10 h-10 shrink-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_10px_rgba(157,29,242,0.65)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Everything Animated 3d Logo">
+          <defs>
+            <linearGradient id="ringGradNav" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D946EF"/>
+              <stop offset="50%" stop-color="#9D1DF2"/>
+              <stop offset="100%" stop-color="#6B11CB"/>
+            </linearGradient>
+            <linearGradient id="swooshGradNav" x1="15" y1="20" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#B537F2" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#4C1D95" stop-opacity="0.25"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="#06060A" stroke="url(#ringGradNav)" stroke-width="4.5"/>
+          <path d="M16 40C24 20 52 14 72 26C54 22 30 30 22 48C18 57 18 66 22 73C13 64 11 51 16 40Z" fill="url(#swooshGradNav)"/>
+          <path d="M84 60C76 80 48 86 28 74C46 78 70 70 78 52C82 43 82 34 78 27C87 36 89 49 84 60Z" fill="#9D1DF2" fill-opacity="0.55"/>
+          <ellipse cx="50" cy="52" rx="34" ry="12" transform="rotate(-14 50 52)" stroke="#B537F2" stroke-width="2.8" stroke-opacity="0.85"/>
+          <path d="M67 27L72 20" stroke="#D946EF" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M74 33L81 30" stroke="#B537F2" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M40 34L68 50L40 66V34Z" fill="#FFFFFF"/>
+        </svg>
+
+        <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap">
+          Everything Animated <span class="text-purpleglow">3d</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="Primary Navigation">
+        <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-btn active px-4 py-2 rounded-lg text-sm font-medium text-textmuted border border-transparent hover:text-white transition-all">
+          Home
+        </a>
+        <a href="#about" data-nav="about" onclick="navigateTo('about'); return false;" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-textmuted border border-transparent hover:text-white transition-all">
+          About
+        </a>
+        <a href="#socials" data-nav="socials" onclick="navigateTo('socials'); return false;" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-textmuted border border-transparent hover:text-white transition-all">
+          Socials
+        </a>
+      </nav>
+
+      <!-- Top Right Subscribe CTA & Mobile Menu Toggle -->
+      <div class="flex items-center gap-2">
+        <a id="nav-subscribe-btn" href="https://www.youtube.com/channel/UCRwrqEsO74GmH7ZzIr1BZtg" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purplecore text-white font-display font-semibold text-xs sm:text-sm hover:bg-purpleglow transition-colors glow-purple-soft">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          Subscribe
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg border border-white/10 bg-slatecard text-white hover:border-purpleglow/60 transition-colors" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-obsidian/95 backdrop-blur-xl px-4 py-3 space-y-1.5">
+      <a href="#home" data-nav="home" onclick="navigateTo('home'); closeMobileMenu(); return false;" class="nav-btn active block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-textmuted border border-transparent">
+        Home
+      </a>
+      <a href="#about" data-nav="about" onclick="navigateTo('about'); closeMobileMenu(); return false;" class="nav-btn block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-textmuted border border-transparent">
+        About
+      </a>
+      <a href="#socials" data-nav="socials" onclick="navigateTo('socials'); closeMobileMenu(); return false;" class="nav-btn block w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-textmuted border border-transparent">
+        Socials
+      </a>
+      <a id="mobile-subscribe-btn" href="https://www.youtube.com/channel/UCRwrqEsO74GmH7ZzIr1BZtg" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex w-full items-center justify-center gap-2 px-4 py-3 rounded-lg bg-purplecore text-white font-display font-semibold text-sm hover:bg-purpleglow transition-colors">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        Subscribe on YouTube
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full">
+
+    <!-- =========================================================
+         PAGE 1: HOME
+    ========================================================== -->
+    <section id="page-home" class="page-view active max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-20 sm:pt-14">
+
+      <!-- Hero Banner Card -->
+      <div class="relative overflow-hidden rounded-3xl border border-purplecore/30 bg-gradient-to-br from-[#0D0617] via-slatecard to-obsidian p-7 sm:p-14 text-center">
+        <!-- Decorative Top-Right Spark Dashes -->
+        <svg class="pointer-events-none absolute top-6 right-8 w-12 h-12 opacity-70 hidden sm:block" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M12 24L22 8" stroke="#9D1DF2" stroke-width="5" stroke-linecap="round"/>
+          <path d="M24 32L40 24" stroke="#B537F2" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Circular Glowing Play-Button Swoosh Logo -->
+        <div class="flex justify-center mb-6">
+          <svg class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_0_26px_rgba(157,29,242,0.65)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Everything Animated 3d Logo">
+            <defs>
+              <linearGradient id="ringGradHero" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#D946EF"/>
+                <stop offset="50%" stop-color="#9D1DF2"/>
+                <stop offset="100%" stop-color="#6B11CB"/>
+              </linearGradient>
+              <linearGradient id="swooshGradHero" x1="15" y1="20" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#B537F2" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#4C1D95" stop-opacity="0.25"/>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="46" fill="#06060A" stroke="url(#ringGradHero)" stroke-width="4.5"/>
+            <path d="M16 40C24 20 52 14 72 26C54 22 30 30 22 48C18 57 18 66 22 73C13 64 11 51 16 40Z" fill="url(#swooshGradHero)"/>
+            <path d="M84 60C76 80 48 86 28 74C46 78 70 70 78 52C82 43 82 34 78 27C87 36 89 49 84 60Z" fill="#9D1DF2" fill-opacity="0.55"/>
+            <ellipse cx="50" cy="52" rx="34" ry="12" transform="rotate(-14 50 52)" stroke="#B537F2" stroke-width="2.8" stroke-opacity="0.85"/>
+            <path d="M67 27L72 20" stroke="#D946EF" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M74 33L81 30" stroke="#B537F2" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M40 34L68 50L40 66V34Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[4rem] leading-[1.08] tracking-tight text-white max-w-4xl mx-auto">
+          How things really work, in
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-purplecore to-[#D946EF]">under a minute.</span>
+        </h1>
+
+        <p class="mt-5 text-base sm:text-xl text-textmuted max-w-2xl mx-auto leading-relaxed">
+          3D animated cutaways, everyday engineering, and hidden mechanics—broken down fast so every second counts.
+        </p>
+
+        <!-- Primary CTAs -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <button type="button" onclick="scrollToShorts()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-purplecore text-white font-display font-bold text-sm sm:text-base hover:bg-purpleglow transition-all glow-purple">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            Watch Latest Shorts
+          </button>
+          <a href="#socials" onclick="navigateTo('socials'); return false;" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-obsidian/80 border border-white/15 text-white font-display font-semibold text-sm sm:text-base hover:border-purpleglow hover:text-purpleglow transition-all">
+            Follow on Socials
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Configurable Stats Strip -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Channel Statistics">
+        <div class="rounded-2xl bg-slatecard border border-white/10 px-6 py-5 flex items-center justify-between hover:border-purplecore/40 transition-colors">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-textmuted">Subscribers</p>
+            <p id="stat-subscribers" class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">—</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-purplecore/15 border border-purplecore/30 flex items-center justify-center text-purpleglow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slatecard border border-white/10 px-6 py-5 flex items-center justify-between hover:border-purplecore/40 transition-colors">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-textmuted">Total Videos</p>
+            <p id="stat-videos" class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">—</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-purplecore/15 border border-purplecore/30 flex items-center justify-center text-purpleglow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-slatecard border border-white/10 px-6 py-5 flex items-center justify-between hover:border-purplecore/40 transition-colors">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-textmuted">Avg. Length</p>
+            <p id="stat-length" class="font-display font-bold text-2xl sm:text-3xl text-purpleglow mt-1">&lt; 60s</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-purplecore/15 border border-purplecore/30 flex items-center justify-center text-purpleglow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured / Latest Shorts Section -->
+      <div id="featured-shorts" class="mt-16 sm:mt-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-purpleglow">Featured 3D Breakdowns</span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Latest Videos &amp; Shorts</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Live Sync Status Badge -->
+            <span id="yt-sync-status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slatecard border border-white/10 text-xs font-medium text-textmuted">
+              <span class="w-2 h-2 rounded-full bg-purpleglow animate-pulse"></span>
+              Syncing feed…
+            </span>
+
+            <!-- Manual Refresh Button -->
+            <button id="yt-refresh-btn" type="button" onclick="loadLatestYouTubeVideos(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slatecard border border-white/15 text-xs font-medium text-white hover:border-purpleglow hover:text-purpleglow transition-all" title="Refresh latest videos from YouTube">
+              <svg id="yt-refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refresh Feed
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Pill Bar -->
+        <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Filter videos by category">
+          <button type="button" data-filter="all" onclick="setVideoFilter('all')" class="filter-pill active px-4 py-1.5 rounded-full text-xs font-display font-semibold bg-slatecard border border-white/10 text-textmuted hover:text-white transition-all">
+            All
+          </button>
+          <button type="button" data-filter="mechanics" onclick="setVideoFilter('mechanics')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-display font-semibold bg-slatecard border border-white/10 text-textmuted hover:text-white transition-all">
+            Mechanics
+          </button>
+          <button type="button" data-filter="physics" onclick="setVideoFilter('physics')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-display font-semibold bg-slatecard border border-white/10 text-textmuted hover:text-white transition-all">
+            Physics
+          </button>
+          <button type="button" data-filter="tech" onclick="setVideoFilter('tech')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-display font-semibold bg-slatecard border border-white/10 text-textmuted hover:text-white transition-all">
+            Everyday Tech
+          </button>
+        </div>
+
+        <!-- Dynamic Video Grid (Skeletons -> Live YouTube Feed or Fallback 9:16 Cards) -->
+        <div id="youtube-videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </div>
+
+      <!-- "Suggest a Video Topic" Card (localStorage-backed) -->
+      <div class="mt-16 sm:mt-20 rounded-3xl border border-purplecore/30 bg-gradient-to-br from-[#0D0617] via-slatecard to-obsidian p-6 sm:p-10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-lg">
+            <span class="text-xs font-semibold uppercase tracking-widest text-purpleglow">Community Ideas</span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Suggest a Video Topic</h2>
+            <p class="text-sm text-textmuted mt-2 leading-relaxed">
+              Curious how something works inside? Drop your idea below—it's saved right in your browser so you never lose a great topic.
+            </p>
+          </div>
+
+          <form id="idea-form" onsubmit="handleIdeaSubmit(event)" class="w-full md:max-w-md flex flex-col sm:flex-row gap-2.5">
+            <label for="idea-input" class="sr-only">Video topic idea</label>
+            <input
+              id="idea-input"
+              type="text"
+              maxlength="140"
+              placeholder="e.g., How does a microwave heat food?"
+              class="flex-1 px-4 py-3 rounded-xl bg-obsidian/90 border border-white/15 text-sm text-white placeholder:text-textmuted/70 focus:border-purpleglow transition-colors"
+              required
+            />
+            <button type="submit" class="px-6 py-3 rounded-xl bg-purplecore text-white font-display font-semibold text-sm hover:bg-purpleglow transition-colors shrink-0 glow-purple-soft">
+              Save Idea
+            </button>
+          </form>
+        </div>
+
+        <!-- Collapsible Saved Ideas Drawer -->
+        <div class="mt-6 pt-5 border-t border-white/10">
+          <button id="toggle-ideas-btn" type="button" onclick="toggleIdeasDrawer()" aria-expanded="false" aria-controls="ideas-drawer" class="inline-flex items-center gap-2 text-xs font-display font-semibold text-textmuted hover:text-white transition-colors">
+            <svg id="ideas-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            Saved Ideas (<span id="ideas-count">0</span>)
+          </button>
+
+          <div id="ideas-drawer" class="hidden mt-4 space-y-2">
+            <ul id="ideas-list" class="space-y-2"></ul>
+            <p id="ideas-empty" class="text-xs text-textmuted italic">No ideas saved yet. Submit one above to start your list.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 2: ABOUT & PROCESS
+    ========================================================== -->
+    <section id="page-about" class="page-view max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-24 sm:pt-14">
+      <div class="rounded-3xl border border-purplecore/30 bg-gradient-to-br from-[#0D0617] via-slatecard to-obsidian p-7 sm:p-12">
+        <span class="text-xs font-semibold uppercase tracking-widest text-purpleglow">About the Channel</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">
+          How things really work, in under a minute.
+        </h2>
+        <p class="mt-5 text-base sm:text-lg text-textmuted leading-relaxed">
+          Ever wondered what's actually going on inside the things you use every day? <strong class="text-white">Everything Animated 3d</strong> turns complex engineering, physics, and everyday mechanisms into crisp, fast-paced 3D cutaway animations—zero fluff, maximum clarity.
+        </p>
+
+        <!-- 3-Step Production Workflow -->
+        <div class="mt-10">
+          <h3 class="font-display font-bold text-lg text-white mb-4">The 3D Cutaway Production Workflow</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-obsidian/70 border border-white/10 hover:border-purplecore/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-purpleglow text-lg">01</span>
+                <span class="text-[11px] font-medium text-textmuted px-2 py-0.5 rounded-full bg-slatecard border border-white/10">0–2s</span>
+              </div>
+              <h4 class="font-display font-bold text-white mt-3">The Hook</h4>
+              <p class="text-xs text-textmuted mt-1.5 leading-relaxed">Straight into the mechanism in the very first frame—spark curiosity before you even think to scroll.</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-obsidian/70 border border-white/10 hover:border-purplecore/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-purpleglow text-lg">02</span>
+                <span class="text-[11px] font-medium text-textmuted px-2 py-0.5 rounded-full bg-slatecard border border-white/10">2–45s</span>
+              </div>
+              <h4 class="font-display font-bold text-white mt-3">3D Cutaway</h4>
+              <p class="text-xs text-textmuted mt-1.5 leading-relaxed">Clean x-ray cross-sections showing every spring, gear, valve, and angle in smooth motion.</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-obsidian/70 border border-white/10 hover:border-purplecore/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-purpleglow text-lg">03</span>
+                <span class="text-[11px] font-medium text-textmuted px-2 py-0.5 rounded-full bg-slatecard border border-white/10">45–59s</span>
+              </div>
+              <h4 class="font-display font-bold text-white mt-3">Seamless Loop</h4>
+              <p class="text-xs text-textmuted mt-1.5 leading-relaxed">The final takeaway flows smoothly right back into the opening line so the concept sticks.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accessible FAQ Accordion (Strictly Hidden When Closed) -->
+        <div class="mt-12 pt-8 border-t border-white/10">
+          <h3 class="font-display font-bold text-lg text-white mb-4">Frequently Asked Questions</h3>
+          <div class="space-y-3" id="faq-accordion">
+
+            <!-- FAQ Item 1 -->
+            <div class="faq-item rounded-2xl bg-obsidian/75 border border-white/10 overflow-hidden transition-colors hover:border-purplecore/40" data-open="false">
+              <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-display font-semibold text-sm sm:text-base text-white hover:text-purpleglow transition-colors">
+                <span>How are the 3D animations made?</span>
+                <svg class="faq-chevron w-5 h-5 shrink-0 text-purpleglow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-panel">
+                <div class="px-5 pb-5 pt-1 border-t border-white/5 text-sm text-textmuted leading-relaxed">
+                  Every episode starts with a real-world engineering question about an everyday object or natural phenomenon. From there, we research the exact internal mechanics, write a tight script engineered for under 60 seconds, and build clean 3D cutaway animations that strip away distractions so you can focus on the moving springs, gears, valves, and forces inside. Finally, we layer in crisp captions, sound effects, and seamless loop pacing so the explanation clicks on the very first watch.
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ Item 2 -->
+            <div class="faq-item rounded-2xl bg-obsidian/75 border border-white/10 overflow-hidden transition-colors hover:border-purplecore/40" data-open="false">
+              <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-display font-semibold text-sm sm:text-base text-white hover:text-purpleglow transition-colors">
+                <span>How often do new videos drop?</span>
+                <svg class="faq-chevron w-5 h-5 shrink-0 text-purpleglow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-panel">
+                <div class="px-5 pb-5 pt-1 border-t border-white/5 text-sm text-textmuted leading-relaxed">
+                  New 3D breakdowns are produced in batches and scheduled consistently across YouTube Shorts, Instagram Reels, and TikTok so you always have fresh engineering explainers hitting your feed. Every upload goes out in crisp, watermark-free quality tailored for vertical mobile viewing. Subscribe on YouTube and follow on all socials so you never miss the next cutaway.
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ Item 3 -->
+            <div class="faq-item rounded-2xl bg-obsidian/75 border border-white/10 overflow-hidden transition-colors hover:border-purplecore/40" data-open="false">
+              <button type="button" onclick="toggleFaq(this)" aria-expanded="false" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-display font-semibold text-sm sm:text-base text-white hover:text-purpleglow transition-colors">
+                <span>How can I suggest a video topic?</span>
+                <svg class="faq-chevron w-5 h-5 shrink-0 text-purpleglow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-panel">
+                <div class="px-5 pb-5 pt-1 border-t border-white/5 text-sm text-textmuted leading-relaxed">
+                  If there's a gadget, machine, structure, or science mystery you've always wanted to see sliced open in 3D, just drop a comment under any Short on YouTube, Instagram, or TikTok. We regularly pull our best upcoming episodes straight from viewer comments. You can also save your own topic ideas right here on the website using the "Suggest a Video Topic" box on the Home page so you have them ready anytime.
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 3: SOCIALS (BIG STACKED VERTICAL HANDLES)
+    ========================================================== -->
+    <section id="page-socials" class="page-view max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-24 sm:pt-14">
+      <div class="text-center mb-10 sm:mb-12">
+        <span class="text-xs font-semibold uppercase tracking-widest text-purpleglow">Official Links</span>
+        <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">Follow Everywhere</h2>
+        <p class="mt-3 text-sm sm:text-base text-textmuted">Watch every 3D breakdown on your favorite platform.</p>
+      </div>
+
+      <!-- Dynamically populated from SOCIAL_LINKS config at top of <script> -->
+      <div id="socials-stack" class="space-y-5"></div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       SAFE EMBEDDED VIDEO PLAYER MODAL (youtube-nocookie.com)
+  ========================================================== -->
+  <div id="short-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="closeShortModal(event)">
+    <div class="relative w-full max-w-2xl rounded-2xl bg-slatecard border border-purplecore/40 overflow-hidden shadow-2xl glow-purple" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+        <div class="min-w-0">
+          <h3 id="modal-title" class="font-display font-bold text-base sm:text-lg text-white truncate">Video Title</h3>
+          <p id="modal-meta" class="text-xs text-textmuted mt-0.5">Everything Animated 3d</p>
+        </div>
+        <button type="button" onclick="closeShortModal()" class="p-2 rounded-lg text-textmuted hover:text-white hover:bg-white/10 transition-colors shrink-0" aria-label="Close video modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Embedded Player or Preview Fallback -->
+      <div id="modal-player-container" class="w-full bg-obsidian aspect-video flex items-center justify-center p-6 text-center"></div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-white/10 bg-obsidian/80">
+        <span id="modal-duration" class="text-xs font-medium text-purpleglow">YouTube Shorts</span>
+        <a id="modal-yt-link" href="https://www.youtube.com/channel/UCRwrqEsO74GmH7ZzIr1BZtg" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purplecore text-white font-display font-semibold text-xs hover:bg-purpleglow transition-colors">
+          Watch on YouTube
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300" role="status" aria-live="polite">
+    <div class="px-5 py-2.5 rounded-full bg-slateelevated border border-purpleglow/60 text-sm font-medium text-white shadow-xl glow-purple-soft flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-purpleglow"></span>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- Scroll-To-Top Floating Button -->
+  <button id="scroll-top-btn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Scroll to top" class="fixed bottom-6 right-6 z-30 opacity-0 pointer-events-none translate-y-3 transition-all duration-300 p-3 rounded-full bg-slateelevated border border-purplecore/40 text-white hover:bg-purplecore hover:border-purpleglow shadow-lg glow-purple-soft">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+  </button>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-obsidian/90 py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Footer Circular Channel Logo -->
+        <svg class="w-8 h-8 shrink-0 drop-shadow-[0_0_8px_rgba(157,29,242,0.5)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="#06060A" stroke="#9D1DF2" stroke-width="5"/>
+          <ellipse cx="50" cy="52" rx="32" ry="11" transform="rotate(-14 50 52)" stroke="#B537F2" stroke-width="2.5" stroke-opacity="0.8"/>
+          <path d="M40 34L68 50L40 66V34Z" fill="#FFFFFF"/>
+        </svg>
+        <span class="font-display font-bold text-sm text-white">Everything Animated <span class="text-purpleglow">3d</span></span>
+      </div>
+
+      <div class="flex items-center gap-5 text-xs text-textmuted">
+        <a href="#home" onclick="navigateTo('home'); return false;" class="hover:text-white transition-colors">Home</a>
+        <a href="#about" onclick="navigateTo('about'); return false;" class="hover:text-white transition-colors">About</a>
+        <a href="#socials" onclick="navigateTo('socials'); return false;" class="hover:text-white transition-colors">Socials</a>
+      </div>
+
+      <p class="text-xs text-textmuted">&copy; 2026 Everything Animated 3d. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+  ========================================================== -->
+  <script>
+    /* =====================================================================
+       1. YOUTUBE CHANNEL ID & STATS CONFIG
+    ===================================================================== */
+    const YOUTUBE_CHANNEL_ID = 'UCRwrqEsO74GmH7ZzIr1BZtg';
+    const MAX_VIDEOS_TO_SHOW = 8;
+
+    const CHANNEL_STATS = {
+      subscribers: '5',      // <-- Update your subscriber count anytime
+      totalVideos: '23',     // <-- Update your total video count anytime
+      avgLength: '< 60s',
+    };
+
+    /* =====================================================================
+       2. SOCIAL HANDLES & LINKS
+    ===================================================================== */
+    const SOCIAL_LINKS = [
+      {
+        platform: 'YouTube',
+        handle: '@Everythinganimation3d',
+        url: 'https://www.youtube.com/channel/UCRwrqEsO74GmH7ZzIr1BZtg',
+        action: 'Watch',
+        highlight: true,
+        icon: `<svg class="w-7 h-7 sm:w-8 sm:h-8 text-purpleglow" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
+      },
+      {
+        platform: 'Instagram',
+        handle: '@everythinganimated_3d',
+        url: 'https://www.instagram.com/everythinganimated_3d/',
+        action: 'Follow',
+        highlight: false,
+        icon: `<svg class="w-7 h-7 sm:w-8 sm:h-8 text-purpleglow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`,
+      },
+      {
+        platform: 'TikTok',
+        handle: '@insideeverything00',
+        url: 'https://www.tiktok.com/@insideeverything00',
+        action: 'Follow',
+        highlight: false,
+        icon: `<svg class="w-7 h-7 sm:w-8 sm:h-8 text-purpleglow" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`,
+      },
+    ];
+
+    /* =====================================================================
+       3. FALLBACK 9:16 CUTAWAY CARDS (Shown if offline or feed unreachable)
+    ===================================================================== */
+    const FALLBACK_SHORTS = [
+      {
+        id: 'fallback-1',
+        title: 'How a Ballpoint Pen Works',
+        description: 'Inside the microscopic tungsten carbide ball, ink reservoir, and side vent hole that keep ink flowing smoothly without leaking.',
+        duration: '0:48',
+        badge: 'EP. 01',
+        category: 'mechanics',
+        svg: `
+          <svg class="w-full h-full opacity-95 group-hover:scale-105 transition-transform duration-500" viewBox="0 0 200 320" fill="none" aria-hidden="true">
+            <rect x="80" y="32" width="40" height="180" rx="10" stroke="#9CA3AF" stroke-width="2" fill="#06060A" fill-opacity="0.85"/>
+            <rect x="92" y="48" width="16" height="150" rx="4" fill="#9D1DF2" fill-opacity="0.35" stroke="#B537F2" stroke-width="1.5"/>
+            <path d="M80 212L100 264L120 212H80Z" stroke="#FFFFFF" stroke-width="2" fill="#11111A"/>
+            <circle cx="100" cy="266" r="10" fill="#B537F2" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>`,
+      },
+      {
+        id: 'fallback-2',
+        title: 'The Zipper Mechanism',
+        description: 'See the exact wedge-angle geometry inside a zipper slider that interlocks two rows of teeth in a split second.',
+        duration: '0:52',
+        badge: 'EP. 02',
+        category: 'mechanics',
+        svg: `
+          <svg class="w-full h-full opacity-95 group-hover:scale-105 transition-transform duration-500" viewBox="0 0 200 320" fill="none" aria-hidden="true">
+            <rect x="64" y="42" width="26" height="12" rx="3" fill="#9CA3AF" fill-opacity="0.7"/>
+            <rect x="110" y="54" width="26" height="12" rx="3" fill="#9D1DF2" fill-opacity="0.85"/>
+            <rect x="64" y="76" width="26" height="12" rx="3" fill="#9CA3AF" fill-opacity="0.7"/>
+            <rect x="110" y="88" width="26" height="12" rx="3" fill="#9D1DF2" fill-opacity="0.85"/>
+            <path d="M58 118H142L126 198H74L58 118Z" fill="#11111A" stroke="#B537F2" stroke-width="3"/>
+            <path d="M88 118L100 172L112 118" stroke="#FFFFFF" stroke-width="2.5"/>
+            <rect x="85" y="206" width="30" height="12" rx="3" fill="#9D1DF2"/>
+            <rect x="85" y="224" width="30" height="12" rx="3" fill="#9CA3AF" fill-opacity="0.7"/>
+            <rect x="85" y="242" width="30" height="12" rx="3" fill="#9D1DF2"/>
+          </svg>`,
+      },
+      {
+        id: 'fallback-3',
+        title: '1,000-Hole Bridge vs Solid Bridge',
+        description: 'Why vents and open slots drastically cut wind pressure and prevent dangerous vortex resonance on massive bridges.',
+        duration: '0:56',
+        badge: 'EP. 03',
+        category: 'physics',
+        svg: `
+          <svg class="w-full h-full opacity-95 group-hover:scale-105 transition-transform duration-500" viewBox="0 0 200 320" fill="none" aria-hidden="true">
+            <rect x="24" y="138" width="152" height="14" rx="3" fill="#11111A" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="46" y="78" width="10" height="118" fill="#9D1DF2"/>
+            <rect x="144" y="78" width="10" height="118" fill="#9D1DF2"/>
+            <path d="M24 128Q51 78 51 78Q100 132 149 78Q176 128 176 128" stroke="#B537F2" stroke-width="2" fill="none"/>
+            <path d="M20 182C55 162 85 202 120 176C145 162 165 190 185 174" stroke="#D946EF" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+            <circle cx="72" cy="145" r="3" fill="#B537F2"/><circle cx="88" cy="145" r="3" fill="#B537F2"/><circle cx="112" cy="145" r="3" fill="#B537F2"/><circle cx="128" cy="145" r="3" fill="#B537F2"/>
+          </svg>`,
+      },
+      {
+        id: 'fallback-4',
+        title: 'Cooking Oil vs Storm Waves',
+        description: 'How a microscopic one-molecule film of oil changes surface tension enough to calm choppy water ripples.',
+        duration: '0:54',
+        badge: 'EP. 04',
+        category: 'tech',
+        svg: `
+          <svg class="w-full h-full opacity-95 group-hover:scale-105 transition-transform duration-500" viewBox="0 0 200 320" fill="none" aria-hidden="true">
+            <path d="M18 160Q40 130 62 160T106 160T150 160T182 160" stroke="#9CA3AF" stroke-width="2.5" fill="none"/>
+            <path d="M18 205Q58 195 100 205T182 205" stroke="#B537F2" stroke-width="3" fill="none"/>
+            <circle cx="100" cy="108" r="24" fill="#9D1DF2" fill-opacity="0.28" stroke="#D946EF" stroke-width="2"/>
+            <path d="M100 132V196" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="26" y="220" width="148" height="32" rx="10" fill="#9D1DF2" fill-opacity="0.16" stroke="#9D1DF2" stroke-opacity="0.4"/>
+          </svg>`,
+      },
+    ];
+
+    /* =====================================================================
+       4. APP STATE & UTILITIES
+    ===================================================================== */
+    let currentFilter = 'all';
+    let currentVideos = [];
+    let isLiveFeed = false;
+    let toastTimer = null;
+    const IDEAS_STORAGE_KEY = 'ea3d_saved_ideas_v1';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${text}`);
+      } catch (err) {
+        showToast('Could not copy automatically');
+      } finally {
+        document.body.removeChild(temp);
+      }
+    }
+
+    function formatPublishDate(dateStr) {
+      if (!dateStr) return 'Latest upload';
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return 'Latest upload';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function extractYouTubeId(item) {
+      if (item.guid && item.guid.includes('yt:video:')) {
+        return item.guid.split('yt:video:')[1].trim();
+      }
+      if (item.link) {
+        const match = item.link.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+        if (match) return match[1];
+      }
+      return '';
+    }
+
+    function guessCategory(title = '') {
+      const t = title.toLowerCase();
+      if (/(pen|zipper|gear|lock|engine|spring|car|brake|door)/.test(t)) return 'mechanics';
+      if (/(bridge|wind|wave|oil|gravity|storm|water|ice|fire|force)/.test(t)) return 'physics';
+      return 'tech';
+    }
+
+    /* =====================================================================
+       5. HASH-ROUTED SPA NAVIGATION & MOBILE MENU
+    ===================================================================== */
+    function navigateTo(pageId, updateHash = true) {
+      const validPages = ['home', 'about', 'socials'];
+      const targetPage = validPages.includes(pageId) ? pageId : 'home';
+
+      document.querySelectorAll('.page-view').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById(`page-${targetPage}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.nav === targetPage);
+      });
+
+      if (updateHash && window.location.hash !== `#${targetPage}`) {
+        history.pushState(null, '', `#${targetPage}`);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncRouteFromHash() {
+      const hash = (window.location.hash || '#home').replace('#', '').toLowerCase();
+      navigateTo(hash, false);
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+      const isHidden = menu.classList.contains('hidden');
+
+      menu.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+      openIcon.classList.toggle('hidden', isHidden);
+      closeIcon.classList.toggle('hidden', !isHidden);
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+      openIcon.classList.remove('hidden');
+      closeIcon.classList.add('hidden');
+    }
+
+    function scrollToShorts() {
+      const section = document.getElementById('featured-shorts');
+      if (section) section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       6. VIDEO GRID, SKELETONS, FILTERING & LIVE YOUTUBE RSS FETCHER
+    ===================================================================== */
+    function setSyncStatus(label, state = 'idle') {
+      const el = document.getElementById('yt-sync-status');
+      if (!el) return;
+      const dotColor =
+        state === 'live' ? 'bg-emerald-400' :
+        state === 'loading' ? 'bg-purpleglow animate-pulse' :
+        'bg-amber-400';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span>${escapeHtml(label)}`;
+    }
+
+    function renderSkeletons() {
+      const grid = document.getElementById('youtube-videos-grid');
+      if (!grid) return;
+      grid.innerHTML = Array.from({ length: 4 }).map(() => `
+        <div class="rounded-2xl bg-slatecard border border-white/10 overflow-hidden">
+          <div class="aspect-[9/14] w-full skeleton"></div>
+          <div class="p-4 space-y-2.5">
+            <div class="h-4 w-3/4 rounded skeleton"></div>
+            <div class="h-3 w-1/2 rounded skeleton"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setVideoFilter(category) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.classList.toggle('active', pill.dataset.filter === category);
+      });
+      renderCurrentVideos();
+    }
+
+    function renderCurrentVideos() {
+      const grid = document.getElementById('youtube-videos-grid');
+      if (!grid) return;
+
+      const filtered = currentFilter === 'all'
+        ? currentVideos
+        : currentVideos.filter((v) => v.category === currentFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-slatecard border border-white/10 p-10 text-center">
+            <p class="font-display font-bold text-white text-lg">No videos in this category yet</p>
+            <p class="text-sm text-textmuted mt-1">Switch back to "All" to view every breakdown.</p>
+            <button type="button" onclick="setVideoFilter('all')" class="mt-4 px-5 py-2 rounded-lg bg-purplecore text-white text-xs font-display font-semibold hover:bg-purpleglow transition-colors">
+              Show All Videos
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (isLiveFeed) {
+        grid.innerHTML = filtered.map((video) => `
+          <article
+            role="button"
+            tabindex="0"
+            onclick="openShortModalById('${escapeHtml(video.id)}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openShortModalById('${escapeHtml(video.id)}');}"
+            class="group cursor-pointer rounded-2xl bg-slatecard border border-white/10 overflow-hidden hover:border-purpleglow/70 transition-all duration-300 hover:-translate-y-1 flex flex-col">
+            <div class="relative aspect-[9/14] w-full overflow-hidden bg-obsidian">
+              <img
+                src="https://i.ytimg.com/vi/${escapeHtml(video.id)}/maxresdefault.jpg"
+                alt="${escapeHtml(video.title)}"
+                loading="lazy"
+                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${escapeHtml(video.id)}/hqdefault.jpg';}else{this.src='https://placehold.co/480x720/11111A/B537F2?text=Everything+Animated+3d';}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-obsidian/85 border border-purplecore/40 text-[10px] font-display font-semibold uppercase tracking-wide text-purpleglow">YouTube</span>
+              <span class="absolute top-3 right-3 px-2 py-1 rounded-md bg-obsidian/85 border border-white/15 text-[10px] font-medium text-white">${escapeHtml(video.dateLabel)}</span>
+              <div class="absolute inset-0 flex items-center justify-center bg-obsidian/20 group-hover:bg-obsidian/45 transition-colors">
+                <div class="w-12 h-12 rounded-full bg-purplecore/95 text-white flex items-center justify-center shadow-lg glow-purple group-hover:scale-110 transition-transform">
+                  <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <h3 class="font-display font-bold text-sm sm:text-base text-white group-hover:text-purpleglow transition-colors line-clamp-2">${escapeHtml(video.title)}</h3>
+              <p class="text-xs text-textmuted mt-2">${escapeHtml(video.dateLabel)}</p>
+            </div>
+          </article>
+        `).join('');
+      } else {
+        grid.innerHTML = filtered.map((short) => `
+          <article
+            role="button"
+            tabindex="0"
+            onclick="openShortModalById('${escapeHtml(short.id)}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openShortModalById('${escapeHtml(short.id)}');}"
+            class="group cursor-pointer rounded-2xl bg-slatecard border border-white/10 overflow-hidden hover:border-purpleglow/70 transition-all duration-300 hover:-translate-y-1 flex flex-col">
+            <div class="relative aspect-[9/14] w-full overflow-hidden bg-gradient-to-b from-[#160A24] via-slatecard to-obsidian flex items-center justify-center p-4">
+              ${short.svg}
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-obsidian/85 border border-purplecore/40 text-[11px] font-display font-semibold text-purpleglow">${escapeHtml(short.badge)}</span>
+              <span class="absolute top-3 right-3 px-2 py-1 rounded-md bg-obsidian/85 border border-white/15 text-[11px] font-medium text-white">${escapeHtml(short.duration)}</span>
+              <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-obsidian/35">
+                <div class="w-12 h-12 rounded-full bg-purplecore text-white flex items-center justify-center shadow-lg glow-purple">
+                  <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <h3 class="font-display font-bold text-base text-white group-hover:text-purpleglow transition-colors line-clamp-2">${escapeHtml(short.title)}</h3>
+              <p class="text-xs text-textmuted mt-1.5 line-clamp-2">${escapeHtml(short.description)}</p>
+            </div>
+          </article>
+        `).join('');
+      }
+    }
+
+    async function loadLatestYouTubeVideos(isManualRefresh = false) {
+      const refreshIcon = document.getElementById('yt-refresh-icon');
+      if (refreshIcon && isManualRefresh) refreshIcon.classList.add('animate-spin');
+
+      if (!YOUTUBE_CHANNEL_ID || !YOUTUBE_CHANNEL_ID.startsWith('UC')) {
+        isLiveFeed = false;
+        currentVideos = FALLBACK_SHORTS;
+        setSyncStatus('Demo Preview — Add Channel ID', 'fallback');
+        renderCurrentVideos();
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        return;
+      }
+
+      setSyncStatus('Syncing latest videos…', 'loading');
+      renderSkeletons();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+      try {
+        const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(YOUTUBE_CHANNEL_ID)}`;
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const response = await fetch(apiUrl, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+
+        if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+          isLiveFeed = true;
+          currentVideos = data.items.slice(0, MAX_VIDEOS_TO_SHOW).map((item) => {
+            const vidId = extractYouTubeId(item);
+            return {
+              id: vidId,
+              title: item.title || 'Untitled Video',
+              description: (item.description || '').replace(/<[^>]*>/g, '').slice(0, 220),
+              dateLabel: formatPublishDate(item.pubDate),
+              url: item.link || (vidId ? `https://www.youtube.com/watch?v=${vidId}` : 'https://www.youtube.com/channel/UCRwrqEsO74GmH7ZzIr1BZtg'),
+              category: guessCategory(item.title || ''),
+            };
+          }).filter((v) => v.id);
+
+          if (currentVideos.length === 0) throw new Error('No valid video IDs parsed');
+          setSyncStatus(`Live Feed Active • ${currentVideos.length} videos`, 'live');
+          renderCurrentVideos();
+          if (isManualRefresh) showToast('Feed refreshed from YouTube');
+        } else {
+          throw new Error('Empty RSS feed');
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+        console.warn('YouTube RSS unavailable, falling back to preview cards:', err);
+        isLiveFeed = false;
+        currentVideos = FALLBACK_SHORTS;
+        setSyncStatus('Demo Preview — Feed offline', 'fallback');
+        renderCurrentVideos();
+        if (isManualRefresh) showToast('Could not reach YouTube RSS — showing previews');
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    /* =====================================================================
+       7. EMBEDDED VIDEO PLAYER MODAL (youtube-nocookie.com)
+    ===================================================================== */
+    function openShortModalById(id) {
+      const video = currentVideos.find((v) => v.id === id);
+      if (!video) return;
+
+      const modal = document.getElementById('short-modal');
+      const playerContainer = document.getElementById('modal-player-container');
+      const ytLink = document.getElementById('modal-yt-link');
+
+      document.getElementById('modal-title').textContent = video.title;
+      document.getElementById('modal-meta').textContent = isLiveFeed ? video.dateLabel : `${video.badge} • ${video.duration}`;
+      document.getElementById('modal-duration').textContent = isLiveFeed ? 'Live YouTube Video' : 'Featured Preview';
+      ytLink.href = video.url || 'https://www.youtube.com/channel/UCRwrqEsO74GmH7ZzIr1BZtg';
+
+      if (isLiveFeed && video.id) {
+        playerContainer.className = 'w-full bg-black aspect-video';
+        playerContainer.innerHTML = `
+          <iframe
+            class="w-full h-full"
+            src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?autoplay=1&rel=0"
+            title="${escapeHtml(video.title)}"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        `;
+      } else {
+        playerContainer.className = 'w-full bg-obsidian aspect-video flex flex-col items-center justify-center p-6 text-center gap-3';
+        playerContainer.innerHTML = `
+          <p class="text-sm sm:text-base text-textmuted max-w-md leading-relaxed">${escapeHtml(video.description)}</p>
+          <span class="text-xs text-purpleglow/90">Offline preview — click Watch on YouTube to open the channel.</span>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeShortModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('short-modal');
+      const playerContainer = document.getElementById('modal-player-container');
+      // Immediately clear iframe src so audio stops on close
+      playerContainer.innerHTML = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    /* =====================================================================
+       8. SOCIALS STACK RENDERER (Big Stacked Vertical Typography)
+    ===================================================================== */
+    function renderSocials() {
+      const container = document.getElementById('socials-stack');
+      if (!container) return;
+
+      container.innerHTML = SOCIAL_LINKS.map((s) => `
+        <div class="social-row rounded-3xl bg-slatecard border ${s.highlight ? 'border-purplecore/40 glow-purple-soft' : 'border-white/10'} hover:border-purpleglow hover:bg-[#140B22] p-6 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 group focus:outline-none">
+            <div class="flex items-center gap-3">
+              ${s.icon}
+              <span class="text-xs font-semibold uppercase tracking-widest text-purpleglow">${escapeHtml(s.platform)}</span>
+            </div>
+            <div class="font-display font-bold text-2xl sm:text-4xl lg:text-5xl text-white mt-2 break-all group-hover:text-purpleglow transition-colors">
+              ${escapeHtml(s.handle)}
+            </div>
+          </a>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onclick="copyTextToClipboard('${escapeHtml(s.handle)}')"
+              class="px-4 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-xs font-display font-semibold text-white hover:border-purpleglow hover:text-purpleglow transition-colors"
+              aria-label="Copy ${escapeHtml(s.platform)} handle">
+              Copy Handle
+            </button>
+            <a
+              href="${escapeHtml(s.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purplecore text-white text-xs sm:text-sm font-display font-semibold hover:bg-purpleglow transition-colors">
+              ${escapeHtml(s.action)}
+              <svg class="social-arrow w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+       9. SUGGEST A VIDEO TOPIC (localStorage Drawer)
+    ===================================================================== */
+    function getSavedIdeas() {
+      try {
+        const raw = localStorage.getItem(IDEAS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveIdeas(ideas) {
+      try {
+        localStorage.setItem(IDEAS_STORAGE_KEY, JSON.stringify(ideas));
+      } catch {
+        showToast('Storage full — could not save idea');
+      }
+    }
+
+    function renderIdeas() {
+      const ideas = getSavedIdeas();
+      const countEl = document.getElementById('ideas-count');
+      const listEl = document.getElementById('ideas-list');
+      const emptyEl = document.getElementById('ideas-empty');
+      if (!countEl || !listEl || !emptyEl) return;
+
+      countEl.textContent = String(ideas.length);
+      emptyEl.classList.toggle('hidden', ideas.length > 0);
+
+      listEl.innerHTML = ideas.map((idea, idx) => `
+        <li class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-obsidian/70 border border-white/10">
+          <span class="text-sm text-white break-words min-w-0">${escapeHtml(idea.text)}</span>
+          <button type="button" onclick="deleteIdea(${idx})" class="text-xs text-textmuted hover:text-purpleglow transition-colors shrink-0" aria-label="Remove idea">
+            Remove
+          </button>
+        </li>
+      `).join('');
+    }
+
+    function handleIdeaSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('idea-input');
+      const text = (input.value || '').trim();
+      if (!text) return;
+
+      const ideas = getSavedIdeas();
+      ideas.unshift({ text, createdAt: Date.now() });
+      saveIdeas(ideas);
+      input.value = '';
+      renderIdeas();
+      showToast('Video idea saved!');
+
+      const drawer = document.getElementById('ideas-drawer');
+      if (drawer && drawer.classList.contains('hidden')) toggleIdeasDrawer();
+    }
+
+    function deleteIdea(index) {
+      const ideas = getSavedIdeas();
+      ideas.splice(index, 1);
+      saveIdeas(ideas);
+      renderIdeas();
+      showToast('Idea removed');
+    }
+
+    function toggleIdeasDrawer() {
+      const drawer = document.getElementById('ideas-drawer');
+      const btn = document.getElementById('toggle-ideas-btn');
+      const chevron = document.getElementById('ideas-chevron');
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+      chevron.classList.toggle('rotate-180', isHidden);
+    }
+
+    /* =====================================================================
+       10. FAQ ACCORDION (Strictly Hidden When Closed)
+    ===================================================================== */
+    function toggleFaq(button) {
+      const item = button.closest('.faq-item');
+      const isOpen = item.dataset.open === 'true';
+      item.dataset.open = String(!isOpen);
+      button.setAttribute('aria-expanded', String(!isOpen));
+    }
+
+    /* =====================================================================
+       11. GLOBAL LISTENERS & BOOTSTRAP
+    ===================================================================== */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('short-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeShortModal();
+        }
+        closeMobileMenu();
+      }
+    });
+
+    window.addEventListener('hashchange', syncRouteFromHash);
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (!btn) return;
+      const show = window.scrollY > 360;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+      btn.classList.toggle('translate-y-3', !show);
+      btn.classList.toggle('opacity-100', show);
+      btn.classList.toggle('translate-y-0', show);
+    }, { passive: true });
+
+    // Initialize configurable stats and subscribe links
+    document.getElementById('stat-subscribers').textContent = CHANNEL_STATS.subscribers;
+    document.getElementById('stat-videos').textContent = CHANNEL_STATS.totalVideos;
+    document.getElementById('stat-length').textContent = CHANNEL_STATS.avgLength;
+
+    const ytEntry = SOCIAL_LINKS.find((s) => s.platform === 'YouTube');
+    if (ytEntry) {
+      const navSub = document.getElementById('nav-subscribe-btn');
+      const mobSub = document.getElementById('mobile-subscribe-btn');
+      if (navSub) navSub.href = ytEntry.url;
+      if (mobSub) mobSub.href = ytEntry.url;
+    }
+
+    renderSocials();
+    renderIdeas();
+    syncRouteFromHash();
+    loadLatestYouTubeVideos();
+  </script>
+</body>
+</html>
